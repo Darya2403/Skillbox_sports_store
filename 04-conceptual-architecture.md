@@ -71,7 +71,10 @@ Rel(app, cdn, "Медиа, статика", "HTTPS")
 @startuml
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
 
-LAYOUT_WITH_LEGEND()
+LAYOUT_TOP_DOWN()
+skinparam defaultFontSize 10
+skinparam nodesep 25
+skinparam ranksep 35
 title Sports Companion — Containers (C4 L2)
 
 Person(athlete, "Спортсмен", "Любитель / профессионал / ребёнок")
