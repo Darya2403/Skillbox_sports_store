@@ -3,20 +3,28 @@
 
 **Микросервисы по доменам + событийная шина + CQRS там, где нужна скорость чтения.**
 
-| Решение | Почему |
-|---------|--------|
-| **Микросервисы по доменам** (Social, Activity, Engagement, Platform) | Разная динамика изменений: Social и Activity меняются часто, Platform (Identity, Profile) — редко. Независимый деплой, автономия команд (ТЗ: многоязычный штат) |
-| **Event-driven (Kafka)** | Социальные компоненты, тренировки, соревнования, аналитика — естественно событийные. Позволяет получать данные для BG-1/BG-3 без синхронных связей |
-| **CQRS для лидербордов и ленты** | Read-модели (лидерборд, лента) строятся из событий и живут в Redis — чтение быстрое, запись не блокируется |
-| **API Gateway (B2C) на периметре** | Единая точка входа для мобильного/веб-клиента: JWT, rate limiting, BFF-агрегация, A/B-роутинг |
-| **Anti-corruption layer для интеграции** | Существующие приложения компании (Shopping, Sports) не меняем — интеграция через ACL (Integration Service) |
-| **Multi-region (BG-4)** | Глобальный охват: несколько регионов, data residency (где требуется). Детали — Stage 2/3 |
+| Решение | Почему | ADR |
+|---------|--------|-----|
+| **Микросервисы по доменам** (Platform, Social, Activity, Engagement) | Разная динамика изменений: Social и Activity меняются часто, Platform (Identity, Profile) — редко. Независимый деплой, автономия команд (ТЗ: многоязычный штат) | ADR-001 |
+| **Event-driven (Kafka)** | Социальные компоненты, тренировки, соревнования, аналитика — естественно событийные. Позволяет получать данные для BG-1/BG-3 без синхронных связей | ADR-002, ADR-003 |
+| **CQRS для лидербордов и ленты** | Read-модели (лидерборд, лента) строятся из событий и живут в Redis — чтение быстрое, запись не блокируется | ADR-003 |
+| **API Gateway (B2C) на периметре** | Единая точка входа для мобильного/веб-клиента: JWT, rate limiting, BFF-агрегация, A/B-роутинг | ADR-006 |
+| **Anti-corruption layer для интеграции** | Существующие приложения компании (Shopping, Sports) не меняем — интеграция через ACL (Integration Service) | ADR-008 |
+| **Multi-region (BG-4)** | Глобальный охват: несколько регионов, data residency (где требуется) | ADR-005 |
+| **Polyglot persistence** | Разные типы данных — в подходящих хранилищах (PG, TimescaleDB, Redis, ClickHouse, ES, S3) | ADR-004 |
+| **Chassis + SideCar** | Cross-cutting (observability, security) — единый стандарт для многоязычного штата | ADR-007 |
+| **Identity (Keycloak / OAuth2)** | SSO, MFA, сессии | ADR-009 |
+| **Search (Elasticsearch)** | Полнотекст, гео-поиск, масштабируемость | ADR-011 |
+| **Feature Flags** | A/B-эксперименты, быстрая проверка гипотез | ADR-012 |
+| **Observability (OpenTelemetry)** | Единый стандарт для всех языков | ADR-013 |
+| **Multi-cloud** | ТЗ: нет одного провайдера; открытые стандарты | ADR-014 |
+| **Native mobile** | BLE/HealthKit, производительность | ADR-010 |
 
-**Альтернативы, которые отвергнуты** (подробно — в `10-architecture-options.md`):
-- **Монолит** — не подходит: разная динамика изменений, многоязычный штат, независимые команды.
-- **Чистый event-sourcing для всего** — избыточно: для Profile/Gear достаточно CRUD.
-- **Один регион** — не подходит: BG-4 (глобальный охват, data residency).
-- **Свой магазин внутри приложения** — не нужно: интеграция с существующим Shopping (BG-2).
+**Альтернативы, которые отвергнуты** (подробно — в `10-architecture-options.md` и ADR):
+- **Монолит** — не подходит: разная динамика изменений, многоязычный штат, независимые команды (см. ADR-001).
+- **Чистый event-sourcing для всего** — избыточно: для Profile/Gear достаточно CRUD (см. ADR-003).
+- **Один регион** — не подходит: BG-4 (глобальный охват, data residency) (см. ADR-005).
+- **Свой магазин внутри приложения** — не нужно: интеграция с существующим Shopping (BG-2) (см. ADR-008).
 
 ---
 
@@ -60,8 +68,8 @@ Rel(app, cdn, "Медиа, статика", "HTTPS")
 ```
 
 **Что показано:** система в центре, пользователи слева, внешние системы справа.
-Ключевые интеграции: **Shopping App** (BG-2 — продажи), **BLE/Health** (FR-9 — телеметрия),
-**Push/Email** (FR-6 — уведомления), **CDN** (медиа).
+Ключевые интеграции: **Shopping App** (BG-2 — продажи, см. ADR-008), **BLE/Health**
+(FR-9 — телеметрия, см. ADR-010), **Push/Email** (FR-6 — уведомления), **CDN** (медиа).
 
 ---
 
@@ -196,9 +204,9 @@ Rel(gw, cdn, "Статика", "HTTPS")
 
 **Как читать диаграмму:**
 - **Слева** — пользователи и клиенты (Mobile/Web/Admin).
-- **В центре** — API Gateway и 4 домена (Platform, Social, Activity, Engagement).
-- **Справа/снизу** — данные (PostgreSQL, TimescaleDB, Redis, ClickHouse, Elasticsearch, S3) и шины (Kafka, RabbitMQ).
-- **Снаружи** — существующие приложения компании, устройства, провайдеры.
+- **В центре** — API Gateway (см. ADR-006) и 4 домена (Platform, Social, Activity, Engagement — см. ADR-001).
+- **Справа/снизу** — данные (PostgreSQL, TimescaleDB, Redis, ClickHouse, Elasticsearch, S3 — см. ADR-004) и шины (Kafka — см. ADR-002, RabbitMQ — см. ADR-002).
+- **Снаружи** — существующие приложения компании (см. ADR-008), устройства (см. ADR-010), провайдеры.
 
 ---
 
@@ -206,92 +214,122 @@ Rel(gw, cdn, "Статика", "HTTPS")
 
 ### Клиенты
 
-| Контейнер | Технология | Ответственность | FR |
-|-----------|-----------|-----------------|-----|
-| **Mobile App** | iOS / Android (React Native / native) | Основной клиент: тренировки, соцсеть, покупки, BLE | FR-2, FR-3, FR-6, FR-7, FR-9 |
-| **Web App (PWA)** | React | Веб-версия для десктопа | FR-1..FR-11 (частично) |
-| **Admin Web** | React | Маркетинг (промо, контент), поддержка | FR-8, FR-11 |
+| Контейнер | Технология | Ответственность | FR | ADR |
+|-----------|-----------|-----------------|-----|-----|
+| **Mobile App** | iOS / Android (native) | Основной клиент: тренировки, соцсеть, покупки, BLE | FR-2, FR-3, FR-6, FR-7, FR-9 | ADR-010 |
+| **Web App (PWA)** | React | Веб-версия для десктопа | FR-1..FR-11 (частично) | — |
+| **Admin Web** | React | Маркетинг (промо, контент), поддержка | FR-8, FR-11 | — |
 
 ### Периметр
 
-| Контейнер | Технология | Ответственность | FR |
-|-----------|-----------|-----------------|-----|
-| **API Gateway (B2C)** | Kong / Envoy | JWT, rate limiting, BFF-агрегация, A/B-роутинг, маршрутизация | все |
+| Контейнер | Технология | Ответственность | FR | ADR |
+|-----------|-----------|-----------------|-----|-----|
+| **API Gateway (B2C)** | Kong / Envoy | JWT, rate limiting, BFF-агрегация, A/B-роутинг, маршрутизация | все | ADR-006 |
 
 ### Platform Domain
 
-| Контейнер | Технология | Ответственность | Владеет данными |
-|-----------|-----------|-----------------|------------------|
-| **Identity Service** | Keycloak / OAuth2 | SSO, OIDC, MFA, сессии | users, sessions (PG) |
-| **Profile Service** | Go / Java | Профиль, настройки приватности, согласия | profiles, consents (PG) |
-| **Search Service** | Elasticsearch client | Поиск людей, групп, маршрутов | индексы (ES) |
-| **Media Service** | Go / Java | Изображения, аватары | media metadata (PG), файлы (S3) |
-| **Analytics Service** | Kafka → ClickHouse | Сбор событий, отчёты, A/B | события (ClickHouse) |
-| **Integration Service (ACL)** | Go / Java | Интеграция с Shopping / Sports Apps | контракты (PG) |
+| Контейнер | Технология | Ответственность | Владеет данными | ADR |
+|-----------|-----------|-----------------|------------------|-----|
+| **Identity Service** | Keycloak / OAuth2 | SSO, OIDC, MFA, сессии | users, sessions (PG) | ADR-009 |
+| **Profile Service** | Go / Java | Профиль, настройки приватности, согласия | profiles, consents (PG) | — |
+| **Search Service** | Elasticsearch client | Поиск людей, групп, маршрутов | индексы (ES) | ADR-011 |
+| **Media Service** | Go / Java | Изображения, аватары | media metadata (PG), файлы (S3) | ADR-004 |
+| **Analytics Service** | Kafka → ClickHouse | Сбор событий, отчёты, A/B | события (ClickHouse) | ADR-003, ADR-013 |
+| **Integration Service (ACL)** | Go / Java | Интеграция с Shopping / Sports Apps | контракты (PG) | ADR-008 |
 
 ### Social Domain
 
-| Контейнер | Технология | Ответственность | Владеет данными |
-|-----------|-----------|-----------------|------------------|
-| **Social Service** | Go / Java | Группы, лента, комментарии, модерация | groups, posts, comments (PG) |
+| Контейнер | Технология | Ответственность | Владеет данными | ADR |
+|-----------|-----------|-----------------|------------------|-----|
+| **Social Service** | Go / Java | Группы, лента, комментарии, модерация | groups, posts, comments (PG) | ADR-003 |
 
 ### Activity Domain
 
-| Контейнер | Технология | Ответственность | Владеет данными |
-|-----------|-----------|-----------------|------------------|
-| **Activity Service** | Go / Java | Тренировки, история, сравнения | activities (TimescaleDB) |
-| **IoT Telemetry Gateway** | MQTT / BLE bridge | Приём телеметрии, нормализация, буфер | telemetry (TimescaleDB) |
-| **Gear Service** | Go / Java | Инвентарь, износ, напоминания | gear (PG) |
-| **Training Plan Service** | Go / Java | Планы, расписание, адаптация | plans (PG) |
+| Контейнер | Технология | Ответственность | Владеет данными | ADR |
+|-----------|-----------|-----------------|------------------|-----|
+| **Activity Service** | Go / Java | Тренировки, история, сравнения | activities (TimescaleDB) | ADR-003, ADR-004 |
+| **IoT Telemetry Gateway** | MQTT / BLE bridge | Приём телеметрии, нормализация, буфер | telemetry (TimescaleDB) | ADR-006, ADR-010 |
+| **Gear Service** | Go / Java | Инвентарь, износ, напоминания | gear (PG) | — |
+| **Training Plan Service** | Go / Java | Планы, расписание, адаптация | plans (PG) | — |
 
 ### Engagement Domain
 
-| Контейнер | Технология | Ответственность | Владеет данными |
-|-----------|-----------|-----------------|------------------|
-| **Gamification Service** | Go / Java | Достижения, лидерборды, челленджи | achievements, challenges (PG), leaderboards (Redis) |
-| **Notification Service** | Go / Java | Push, email, in-app | notifications (PG) |
-| **Content & Promo Service** | Go / Java | Новости, региональные промо | content, promos (PG) |
+| Контейнер | Технология | Ответственность | Владеет данными | ADR |
+|-----------|-----------|-----------------|------------------|-----|
+| **Gamification Service** | Go / Java | Достижения, лидерборды, челленджи | achievements, challenges (PG), leaderboards (Redis) | ADR-003 |
+| **Notification Service** | Go / Java | Push, email, in-app | notifications (PG) | ADR-002 |
+| **Content & Promo Service** | Go / Java | Новости, региональные промо | content, promos (PG) | — |
 
 ### Данные
 
-| Хранилище | Что хранит | Кто владеет |
-|-----------|-----------|-------------|
-| **PostgreSQL** | Пользователи, группы, планы, инвентарь, челленджи | Identity, Profile, Social, Gear, Plans, Gamification |
-| **TimescaleDB** | Тренировки, телеметрия (time-series) | Activity, IoT |
-| **Redis** | Кэш, лидерборды, сессии, geo | Gamification, Social, Profile |
-| **ClickHouse** | Аналитика (события) | Analytics |
-| **Elasticsearch** | Поиск | Search |
-| **S3** | Медиа | Media |
-| **Kafka** | События доменов | все (шина) |
-| **RabbitMQ** | Команды | Social, Activity (шина) |
+| Хранилище | Что хранит | Кто владеет | ADR |
+|-----------|-----------|-------------|-----|
+| **PostgreSQL** | Пользователи, группы, планы, инвентарь, челленджи | Identity, Profile, Social, Gear, Plans, Gamification | ADR-004 |
+| **TimescaleDB** | Тренировки, телеметрия (time-series) | Activity, IoT | ADR-004 |
+| **Redis** | Кэш, лидерборды, сессии, geo | Gamification, Social, Profile | ADR-003, ADR-004 |
+| **ClickHouse** | Аналитика (события) | Analytics | ADR-003, ADR-004 |
+| **Elasticsearch** | Поиск | Search | ADR-004, ADR-011 |
+| **S3** | Медиа | Media | ADR-004 |
+| **Kafka** | События доменов | все (шина) | ADR-002, ADR-003 |
+| **RabbitMQ** | Команды | Social, Activity (шина) | ADR-002 |
 
 ---
 
 ## 4.5. Коммуникации: синхронные и асинхронные
 
-| Паттерн | Где | Почему |
-|---------|-----|--------|
-| **Синхронный (gRPC / HTTPS)** | API Gateway → домены; домен → домен для команд | Нужен немедленный ответ (клиент ждёт) |
-| **Асинхронный (Kafka)** | События доменов → подписчики (Analytics, Notification, Gamification) | Развязка по времени, много подписчиков, replay |
-| **Асинхронный (RabbitMQ)** | Команды (например, Social → Notification «отправить push») | Точечная доставка одному обработчику, retry/DLQ |
-| **CQRS (read-модели)** | Лидерборды (Redis), лента (Redis) | Быстрое чтение, запись не блокируется |
-| **ACL (anti-corruption layer)** | Integration Service → Shopping / Sports Apps | Не менять существующие системы, изолировать их модели |
+| Паттерн | Где | Почему | ADR |
+|---------|-----|--------|-----|
+| **Синхронный (gRPC / HTTPS)** | API Gateway → домены; домен → домен для команд | Нужен немедленный ответ (клиент ждёт) | ADR-002 |
+| **Асинхронный (Kafka)** | События доменов → подписчики (Analytics, Notification, Gamification) | Развязка по времени, много подписчиков, replay | ADR-002, ADR-003 |
+| **Асинхронный (RabbitMQ)** | Команды (например, Social → Notification «отправить push») | Точечная доставка одному обработчику, retry/DLQ | ADR-002 |
+| **CQRS (read-модели)** | Лидерборды (Redis), лента (Redis) | Быстрое чтение, запись не блокируется | ADR-003 |
+| **ACL (anti-corruption layer)** | Integration Service → Shopping / Sports Apps | Не менять существующие системы, изолировать их модели | ADR-008 |
 
 ---
 
 ## 4.6. Как архитектура адресует бизнес-цели
 
-| BG | Как архитектура помогает |
-|----|--------------------------|
-| **BG-1 (вовлечённость)** | Social Service + Activity Service + Gamification: группы, лента, сравнения, лидерборды. Event-driven — данные для мотивации в реальном времени |
-| **BG-2 (продажи)** | Integration Service (ACL) + SSO + Gear Service: контекстные рекомендации, бесшовная покупка в Shopping App |
-| **BG-3 (лояльность)** | Content & Promo Service + Social Service + Notification: комьюнити, контент, региональные промо |
-| **BG-4 (глобальность)** | Multi-region (Stage 2/3), CDN, i18n, data residency; Kafka и Redis — масштабируемые |
+| BG | Как архитектура помогает | ADR |
+|----|--------------------------|-----|
+| **BG-1 (вовлечённость)** | Social Service + Activity Service + Gamification: группы, лента, сравнения, лидерборды. Event-driven — данные для мотивации в реальном времени | ADR-001, ADR-002, ADR-003 |
+| **BG-2 (продажи)** | Integration Service (ACL) + SSO + Gear Service: контекстные рекомендации, бесшовная покупка в Shopping App | ADR-008, ADR-009 |
+| **BG-3 (лояльность)** | Content & Promo Service + Social Service + Notification: комьюнити, контент, региональные промо | ADR-003, ADR-012 |
+| **BG-4 (глобальность)** | Multi-region, CDN, i18n, data residency; Kafka и Redis — масштабируемые | ADR-005, ADR-011, ADR-014 |
 
 ## 4.7. Как архитектура адресует атрибуты качества
 
-| QA (см. `08-quality-attributes.md`) | Как адресуется |
-|--------------------------------------|----------------|
-| **Масштабируемость** | Микросервисы по доменам, Kafka (партиционирование), Redis (лидерборды), multi-region, auto-scaling |
-| **Безопасность** | Identity (SSO, MFA), RBAC/ABAC, шифрование (TLS, at-rest), consent management, data residency |
-| **Наблюдаемость** | OpenTelemetry (трейсы), Prometheus (метрики), Loki (логи), Kafka-события (аудит), SIEM |
+| QA (см. `08-quality-attributes.md`) | Как адресуется | ADR |
+|--------------------------------------|----------------|-----|
+| **Масштабируемость** | Микросервисы по доменам, Kafka (партиционирование), Redis (лидерборды), multi-region, auto-scaling | ADR-001, ADR-002, ADR-003, ADR-005 |
+| **Безопасность** | Identity (SSO, MFA), RBAC/ABAC, шифрование (TLS, at-rest), consent management, data residency | ADR-005, ADR-006, ADR-007, ADR-009, ADR-013 |
+| **Наблюдаемость** | OpenTelemetry (трейсы), Prometheus (метрики), Loki (логи), Kafka-события (аудит), SIEM | ADR-007, ADR-013 |
+
+---
+
+## 4.8. Что сознательно НЕ показано на L2 (и почему)
+
+- **Детали развёртывания** (k8s, ноды, ЦОД) — это Stage 2/3 (инфраструктурное представление, `14-views/14-infrastructure.md`).
+- **Внутренняя структура сервисов** (классы, модули) — это Stage 2 (`13-base-architecture.md`).
+- **Схемы БД** (таблицы, индексы) — это Stage 2 (информационное представление, `14-views/14-informational.md`).
+- **Мониторинг/логи/трейсы** — это Stage 2 (наблюдаемость, `14-views/14-*.md`), хотя на L2 видно, что Analytics и Kafka — основа для событий.
+- **Multi-region** — на L2 показан один кластер; регионы — Stage 2/3 (инфраструктурное представление, `14-views/14-infrastructure.md`).
+
+---
+
+## 4.9. Связь с другими артефактами
+
+| Артефакт | Как связан |
+|----------|------------|
+| `01-business-goals.md` | BG-1..BG-4 — источники архитектурных решений (4.6) |
+| `02-functional-requirements.md` | FR — что реализуют контейнеры (4.4) |
+| `03-stakeholders.md` | Интересы стейкхолдеров (многоязычный штат, Security/DPO, DevOps) |
+| `05-risks.md` | Риски, которые митигируются архитектурой |
+| `06-roadmap.md` | Компоненты распределены по фазам |
+| `07-critical-scenarios.md` | CS-1..CS-5 — сценарии, которые архитектура поддерживает |
+| `08-quality-attributes.md` | QA-1..QA-3 — как адресуется (4.7) |
+| `09-nfr.md` | НФТ — конкретизация QA |
+| `10-architecture-options.md` | Альтернативы, которые отвергнуты (4.1) |
+| `adr/README.md` | ADR-001..ADR-014 — обоснование решений (4.1, 4.4, 4.5, 4.6, 4.7) |
+| `12-use-cases.md` | UC-1..UC-5 — детализация CS |
+| `13-base-architecture.md` | Сборка компонентов + ADR + требований |
+| `14-views/` | 5 представлений (детализация) |

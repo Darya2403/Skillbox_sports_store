@@ -4,26 +4,39 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="48540ca5-f448-404a-8fea-20d7c46821c5" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/.idea/Skillbox_sports_store.iml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/inspectionProfiles/profiles_settings.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/modules.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/01-business-goals.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/02-functional-requirements.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/03-stakeholders.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/04-conceptual-architecture.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/05-risks.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/06-roadmap.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/07-critical-scenarios.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/08-quality-attributes.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/09-nfr.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/10-architecture-options.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diagrams/c4-containers.png" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/diagrams/c4-context.png" afterDir="false" />
+    <list default="true" id="48540ca5-f448-404a-8fea-20d7c46821c5" name="Changes" comment="fix diagram">
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-001-microservices.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-002-communications.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-003-event-driven-cqrs.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-004-polyglot-persistence.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-005-multi-region.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-006-api-gateway.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-007-chassis-sidecar.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-008-acl.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-009-identity.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-010-mobile.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-011-search.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-012-feature-flags.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-013-observability.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/ADR-014-multi-cloud.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/11-adr/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/12-use-cases.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/13-base-architecture.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/14-views/14-concurrency.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/14-views/14-functional.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/14-views/14-informational.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/14-views/14-infrastructure.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/14-views/14-security.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/14-views/README.md" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diagrams/14-concurrency.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diagrams/14-functional.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diagrams/14-informational.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diagrams/14-infrastructure.png" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/diagrams/14-security.png" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/04-conceptual-architecture.md" beforeDir="false" afterPath="$PROJECT_DIR$/04-conceptual-architecture.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/05-risks.md" beforeDir="false" afterPath="$PROJECT_DIR$/05-risks.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -65,6 +78,28 @@
       <option name="presentableId" value="Default" />
       <updated>1798322293603</updated>
     </task>
+    <task id="LOCAL-00001" summary="first stage">
+      <option name="closed" value="true" />
+      <created>1798325193449</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1798325193449</updated>
+    </task>
+    <task id="LOCAL-00002" summary="fix diagram">
+      <option name="closed" value="true" />
+      <created>1798326275110</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1798326275110</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="first stage" />
+    <MESSAGE value="fix diagram" />
+    <option name="LAST_COMMIT_MESSAGE" value="fix diagram" />
   </component>
 </project>

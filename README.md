@@ -36,7 +36,41 @@
 
 ### Stage 2 — Защита плана реализации (артефакты 11–14)
 
-_будет добавлено: ADR, сценарии использования, базовая архитектура, представления._
+| # | Артефакт | Файл |
+|---|----------|------|
+| 11 | Список ADR | [adr/README.md](adr/README.md) |
+| 12 | Сценарии использования | [12-use-cases.md](12-use-cases.md) |
+| 13 | Базовая архитектура | [13-base-architecture.md](13-base-architecture.md) |
+| 14 | Основные представления | [14-views/README.md](14-views/README.md) |
+
+**ADR (14 решений):**
+
+| ID | Решение | Файл |
+|----|---------|------|
+| ADR-001 | Микросервисы по доменам | [adr/ADR-001-microservices.md](adr/ADR-001-microservices.md) |
+| ADR-002 | Гибридные коммуникации | [adr/ADR-002-communications.md](adr/ADR-002-communications.md) |
+| ADR-003 | Event-driven + CQRS | [adr/ADR-003-event-driven-cqrs.md](adr/ADR-003-event-driven-cqrs.md) |
+| ADR-004 | Polyglot persistence | [adr/ADR-004-polyglot-persistence.md](adr/ADR-004-polyglot-persistence.md) |
+| ADR-005 | Multi-region | [adr/ADR-005-multi-region.md](adr/ADR-005-multi-region.md) |
+| ADR-006 | API Gateway × 3 | [adr/ADR-006-api-gateway.md](adr/ADR-006-api-gateway.md) |
+| ADR-007 | Chassis + SideCar | [adr/ADR-007-chassis-sidecar.md](adr/ADR-007-chassis-sidecar.md) |
+| ADR-008 | Anti-corruption layer | [adr/ADR-008-acl.md](adr/ADR-008-acl.md) |
+| ADR-009 | Identity (Keycloak / SSO) | [adr/ADR-009-identity.md](adr/ADR-009-identity.md) |
+| ADR-010 | Mobile (native) | [adr/ADR-010-mobile.md](adr/ADR-010-mobile.md) |
+| ADR-011 | Search (Elasticsearch) | [adr/ADR-011-search.md](adr/ADR-011-search.md) |
+| ADR-012 | Feature Flags | [adr/ADR-012-feature-flags.md](adr/ADR-012-feature-flags.md) |
+| ADR-013 | Observability (OpenTelemetry) | [adr/ADR-013-observability.md](adr/ADR-013-observability.md) |
+| ADR-014 | Multi-cloud | [adr/ADR-014-multi-cloud.md](adr/ADR-014-multi-cloud.md) |
+
+**Представления (5 ракурсов):**
+
+| # | Представление | Файл |
+|---|---------------|------|
+| 14a | Функциональное | [14-views/14-functional.md](14-views/14-functional.md) |
+| 14b | Информационное | [14-views/14-informational.md](14-views/14-informational.md) |
+| 14c | Многозадачность (concurrency) | [14-views/14-concurrency.md](14-views/14-concurrency.md) |
+| 14d | Инфраструктурное | [14-views/14-infrastructure.md](14-views/14-infrastructure.md) |
+| 14e | Безопасность | [14-views/14-security.md](14-views/14-security.md) |
 
 ### Stage 3 — Анализ рисков и стоимости (артефакты 15–16)
 
@@ -44,7 +78,19 @@ _будет добавлено: анализ рисков архитектуры
 
 ## Диаграммы
 
+### Stage 1
+
 - [C4 Level 1 — System Context](diagrams/c4-context.png)
 - [C4 Level 2 — Containers](diagrams/c4-containers.png)
 
 Исходный PlantUML-код — в [04-conceptual-architecture.md](04-conceptual-architecture.md).
+
+### Stage 2
+
+- [Функциональное представление](diagrams/14-functional.png)
+- [Информационное представление](diagrams/14-informational.png)
+- [Concurrency](diagrams/14-concurrency.png)
+- [Инфраструктурное представление](diagrams/14-infrastructure.png)
+- [Безопасность](diagrams/14-security.png)
+
+Исходный PlantUML-код — в соответствующих файлах `14-views/14-*.md`.
